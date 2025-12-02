@@ -95,6 +95,10 @@ RewardExperienceScript() : PlayerScript("RewardExperienceScript", {
 
     bool OnPlayerUpdateFishingSkill(Player* player, int32 skill, int32 zone_skill, int32 /*chance*/, int32 /*roll*/) override
     {
+        //iain: check if the player is max level before awarding xp (otherwise you can bypass the 60 and 70 lock of individual progression)
+        if (player->IsMaxLevel())
+            return false;
+
         if (float xpFactor = peConfigData.GetConfigValue<float>(PEConfig::FISHING_EXPERIENCE))
             RewardXP(player, skill, zone_skill + 100, zone_skill + 50, zone_skill + 25, zone_skill, xpFactor);
 
@@ -103,6 +107,10 @@ RewardExperienceScript() : PlayerScript("RewardExperienceScript", {
 
     void OnPlayerUpdateGatheringSkill(Player* player, uint32 skillId, uint32 currentLevel, uint32 gray, uint32 green, uint32 yellow, uint32& /*gain*/) override
     {
+        //iain: check if the player is max level before awarding xp (otherwise you can bypass the 60 and 70 lock of individual progression)
+        if (player->IsMaxLevel())
+            return;
+
         PEConfig experienceSetting;
         switch (skillId)
         {
@@ -128,6 +136,10 @@ RewardExperienceScript() : PlayerScript("RewardExperienceScript", {
 
     void OnPlayerUpdateCraftingSkill(Player *player, SkillLineAbilityEntry const* skill, uint32 currentLevel, uint32& /*gain*/) override
     {
+        //iain: check if the player is max level before awarding xp (otherwise you can bypass the 60 and 70 lock of individual progression)
+        if (player->IsMaxLevel())
+            return;
+
         PEConfig experienceSetting;
         switch (skill->SkillLine)
         {
