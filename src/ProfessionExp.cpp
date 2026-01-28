@@ -100,22 +100,22 @@ RewardExperienceScript() : PlayerScript("RewardExperienceScript", {
     {
         //iain: check if the player is max level before awarding xp (otherwise you can bypass the 60 and 70 lock of individual progression)
         uint8 level = player->GetLevel();
-        bool CanGetExp = true;
+        bool IsMaxLevelForProgression = false;
 
         switch (level)
         {
         case 60:
              if (!sIndividualProgression->hasPassedProgression(player, PROGRESSION_PRE_TBC))
-                 CanGetExp = false;
+                 IsMaxLevelForProgression = true;
             break;
         case 70:
             if (!sIndividualProgression->hasPassedProgression(player, PROGRESSION_TBC_TIER_5))
-                 CanGetExp = false;
+                 IsMaxLevelForProgression = true;
             break;
         default:
             break;
         }
-        return CanGetExp;
+        return IsMaxLevelForProgression;
     }
     bool OnPlayerUpdateFishingSkill(Player* player, int32 skill, int32 zone_skill, int32 /*chance*/, int32 /*roll*/) override
     {
