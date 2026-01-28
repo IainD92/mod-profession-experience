@@ -113,6 +113,7 @@ RewardExperienceScript() : PlayerScript("RewardExperienceScript", {
                  CanGetExp = false;
             break;
         default:
+            break;
         }
         return CanGetExp;
     }
