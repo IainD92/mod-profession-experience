@@ -8,6 +8,9 @@
 #include "Player.h"
 #include "ScriptMgr.h"
 
+//iain: we need to check for progression level to stop exp at 60, and 70
+#include "IndividualProgression.h"
+
 enum class PEConfig
 {
     ALCHEMY_EXPERIENCE,
@@ -93,10 +96,30 @@ RewardExperienceScript() : PlayerScript("RewardExperienceScript", {
         PLAYERHOOK_ON_UPDATE_FISHING_SKILL,
      }) { }
 
-    bool OnPlayerUpdateFishingSkill(Player* player, int32 skill, int32 zone_skill, int32 /*chance*/, int32 /*roll*/) override
+    bool IsPlayerMaxLevelForProgression(Player* player)
     {
         //iain: check if the player is max level before awarding xp (otherwise you can bypass the 60 and 70 lock of individual progression)
-        if (player->IsMaxLevel())
+        uint8 level = player->GetLevel();
+        bool CanGetExp = true;
+
+        switch (level)
+        {
+        case 60:
+             if (!sIndividualProgression->hasPassedProgression(player, PROGRESSION_PRE_TBC))
+                 CanGetExp = false;
+            break;
+        case 70:
+            if (!sIndividualProgression->hasPassedProgression(player, PROGRESSION_TBC_TIER_5))
+                 CanGetExp = false;
+            break;
+        default:
+        }
+        return CanGetExp;
+    }
+    bool OnPlayerUpdateFishingSkill(Player* player, int32 skill, int32 zone_skill, int32 /*chance*/, int32 /*roll*/) override
+    {
+        
+        if (IsPlayerMaxLevelForProgression(player) == true)
             return false;
 
         if (float xpFactor = peConfigData.GetConfigValue<float>(PEConfig::FISHING_EXPERIENCE))
@@ -108,7 +131,7 @@ RewardExperienceScript() : PlayerScript("RewardExperienceScript", {
     void OnPlayerUpdateGatheringSkill(Player* player, uint32 skillId, uint32 currentLevel, uint32 gray, uint32 green, uint32 yellow, uint32& /*gain*/) override
     {
         //iain: check if the player is max level before awarding xp (otherwise you can bypass the 60 and 70 lock of individual progression)
-        if (player->IsMaxLevel())
+        if (IsPlayerMaxLevelForProgression(player) == true)
             return;
 
         PEConfig experienceSetting;
@@ -137,7 +160,7 @@ RewardExperienceScript() : PlayerScript("RewardExperienceScript", {
     void OnPlayerUpdateCraftingSkill(Player *player, SkillLineAbilityEntry const* skill, uint32 currentLevel, uint32& /*gain*/) override
     {
         //iain: check if the player is max level before awarding xp (otherwise you can bypass the 60 and 70 lock of individual progression)
-        if (player->IsMaxLevel())
+        if (IsPlayerMaxLevelForProgression(player) == true)
             return;
 
         PEConfig experienceSetting;
